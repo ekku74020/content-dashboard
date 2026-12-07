@@ -1,0 +1,73 @@
+name: Публикация дашборда
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+
+permissions: {}
+
+concurrency:
+  group: dashboard-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Собрать сайт и сохранить историю
+        shell: bash
+        run: |
+          history_dir="$RUNNER_TEMP/dashboard-history"
+          history_ref=refs/heads/dashboard-history
+          if git ls-remote --exit-code origin "$history_ref"; then
+            git fetch --depth=1 origin "$history_ref"
+            git worktree add --detach "$history_dir" FETCH_HEAD
+          else
+            result=$?
+            if [ "$result" -ne 2 ]; then exit "$result"; fi
+            git worktree add --detach "$history_dir" HEAD
+            git -C "$history_dir" switch --orphan dashboard-history
+          fi
+
+          # Restore the asset layout if the files were uploaded to the repository root.
+          if [ ! -d public ]; then
+            mkdir public
+            cp index.html style.css app.js analytics.mjs growth.mjs public/
+          fi
+
+          node pages.mjs "$history_dir/data.json"
+          cp site/data.json "$history_dir/data.json"
+          git -C "$history_dir" add -- data.json
+          if ! git -C "$history_dir" diff --cached --quiet; then
+            git -C "$history_dir" -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Update public dashboard snapshot'
+            revision=$(git -C "$history_dir" rev-parse HEAD)
+            git push origin "$revision:$history_ref"
+          fi
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Опубликовать сайт
+        id: deployment
+        uses: actions/deploy-pages@v4
