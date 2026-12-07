@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Охваты и статистика публикаций Beyond the Business School по площадкам.">
+  <title>Статистика контента</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="Статистика контента, обзор">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span class="brand-text"><b>Beyond</b><small>Аналитика контента</small></span>
+      </a>
+      <nav class="nav" aria-label="Разделы">
+        <a class="nav-link" data-view="overview" href="#overview"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 13h6v7H4zm10-9h6v7h-6zM4 4h6v5H4zm10 11h6v5h-6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Обзор</span></a>
+        <a class="nav-link" data-view="all" href="#details"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Все материалы</span></a>
+        <p class="nav-label">Площадки</p>
+        <div class="nav-sources" id="nav-sources"></div>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="sync-dot" id="sync-dot" aria-hidden="true"></span>
+        <span id="sidebar-status">Проверяем источники</span>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="crumbs"><span class="crumbs-root">Аналитика</span><span class="crumbs-sep" aria-hidden="true">/</span><b id="current-view">Обзор</b></div>
+        <div class="topbar-actions">
+          <div class="segmented" id="range" role="group" aria-label="Период сравнения">
+            <button type="button" data-range="7" aria-pressed="true">7 дн</button>
+            <button type="button" data-range="14" aria-pressed="false">14 дн</button>
+            <button type="button" data-range="28" aria-pressed="false">28 дн</button>
+          </div>
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Тёмная тема" aria-pressed="false">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+          <button class="btn" id="refresh" type="button" aria-label="Обновить данные"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5m5 0a8 8 0 0 0-14-5M4 17v-5h5m-5 0a8 8 0 0 0 14 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Обновить</span></button>
+        </div>
+      </header>
+
+      <main>
+        <section class="notice" id="notice" aria-live="polite" hidden></section>
+
+        <section id="overview" class="page" aria-labelledby="overview-title">
+          <header class="page-head">
+            <div>
+              <h1 id="overview-title">Обзор</h1>
+              <p>Общие охваты Beyond the Business School по всем площадкам</p>
+            </div>
+          </header>
+
+          <div class="kpis" id="metrics" aria-label="Общие показатели"></div>
+
+          <section class="card chart-card" aria-labelledby="growth-title">
+            <header class="card-head">
+              <div><h2 id="growth-title">Динамика просмотров</h2><p id="growth-description"></p></div>
+              <div class="segmented" role="group" aria-label="Показатель графика">
+                <button type="button" data-series="views" aria-pressed="true">Просмотры</button>
+                <button type="button" data-series="followers" aria-pressed="false">Подписчики</button>
+              </div>
+            </header>
+            <div id="chart" class="growth-chart chart-lg"></div>
+            <footer class="card-foot"><span id="chart-caption"></span></footer>
+          </section>
+
+          <section class="card" aria-labelledby="platforms-title">
+            <header class="card-head">
+              <div><h2 id="platforms-title">Площадки</h2><p>Подписчики, просмотры и активность каждой соцсети. Нажмите на строку, чтобы открыть площадку.</p></div>
+            </header>
+            <div class="platforms" id="platforms"></div>
+          </section>
+
+          <div class="grid-2">
+            <section class="card" aria-labelledby="coverage-title">
+              <header class="card-head">
+                <div><h2 id="coverage-title">Где опубликовано</h2><p id="coverage-note">Последние материалы и площадки, на которых они вышли</p></div>
+              </header>
+              <div class="coverage" id="coverage"></div>
+            </section>
+            <section class="card" aria-labelledby="top-title">
+              <header class="card-head">
+                <div><h2 id="top-title">Лучшие материалы</h2><p>По текущим просмотрам на всех площадках</p></div>
+                <a class="link" href="#details">Все материалы</a>
+              </header>
+              <ol class="top-list" id="top-materials"></ol>
+            </section>
+          </div>
+
+          <p class="footnote">Просмотры суммируются по материалам с доступным счётчиком. Один человек может быть подписан на нескольких площадках. Рост за период считается только по материалам, которые есть во всех снимках.</p>
+        </section>
+
+        <section id="details" class="page" aria-labelledby="details-title" hidden>
+          <header class="page-head" id="details-head">
+            <div class="source-title">
+              <span class="platform-badge" id="details-icon" hidden></span>
+              <div>
+                <h1 id="details-title">Все материалы</h1>
+                <p id="details-subtitle">Публикации и выпуски подкаста со всех площадок</p>
+              </div>
+            </div>
+            <span class="status" id="details-status" hidden></span>
+          </header>
+
+          <nav class="chips" id="source-tabs" aria-label="Источники данных"></nav>
+
+          <div class="kpis kpis-compact" id="source-cards" aria-label="Показатели площадки"></div>
+          <p class="source-note" id="source-note" hidden></p>
+
+          <section id="source-dynamics" class="source-dynamics" aria-labelledby="source-dynamics-title" hidden>
+            <header class="section-head"><h2 id="source-dynamics-title"></h2><p id="source-dynamics-note"></p></header>
+            <div class="channel-charts" id="channel-charts"></div>
+            <div class="grid-2" id="channel-breakdown" hidden></div>
+          </section>
+
+          <section class="card publications" id="publications" aria-labelledby="publications-title">
+            <header class="card-head table-head">
+              <div><h2 id="publications-title">Материалы</h2><p id="table-count" aria-live="polite"></p></div>
+              <label class="search">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="m15 15 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <span class="sr-only">Поиск по названию</span>
+                <input id="search" type="search" placeholder="Поиск по названию" autocomplete="off">
+              </label>
+            </header>
+            <div class="filters" id="filters" role="group" aria-label="Формат материалов"></div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr>
+                  <th scope="col">Материал</th>
+                  <th scope="col">Формат</th>
+                  <th scope="col" data-sort-key="date"><button type="button" data-sort="date">Дата</button></th>
+                  <th scope="col" data-sort-key="views"><button id="sort-views" type="button" data-sort="views">Просмотры</button></th>
+                  <th scope="col" data-sort-key="likes"><button type="button" data-sort="likes">Лайки</button></th>
+                  <th scope="col" data-sort-key="comments"><button type="button" data-sort="comments">Комментарии</button></th>
+                </tr></thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <p class="footnote">Данные из публичных страниц, платформы могут округлять счётчики. «—» означает, что значение недоступно.</p>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="sheet" id="material-dialog" aria-labelledby="material-title">
+    <header class="sheet-head">
+      <p class="sheet-position" id="material-position"></p>
+      <button id="material-close" type="button" class="icon-btn" aria-label="Закрыть" autofocus><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="sheet-body">
+      <div class="sheet-intro" aria-live="polite" aria-atomic="true">
+        <p class="sheet-meta"><span class="tag" id="material-kind"></span><span id="material-date"></span></p>
+        <h2 id="material-title"></h2>
+      </div>
+      <dl class="sheet-metrics">
+        <div><dt id="material-views-label">Просмотры</dt><dd id="material-views"></dd></div>
+        <div><dt id="material-likes-label">Лайки</dt><dd id="material-likes"></dd></div>
+        <div id="material-comment-metric"><dt>Комментарии</dt><dd id="material-comments"></dd></div>
+      </dl>
+      <div class="sheet-history" id="material-history" hidden></div>
+      <a class="btn btn-block" id="material-link" target="_blank" rel="noopener noreferrer" hidden></a>
+    </div>
+    <nav class="sheet-nav" aria-label="Перелистывание материалов">
+      <button id="material-previous" type="button" class="btn" aria-keyshortcuts="ArrowLeft"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 6-6 6 6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Предыдущий</button>
+      <button id="material-next" type="button" class="btn" aria-keyshortcuts="ArrowRight">Следующий<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m10 6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </nav>
+  </dialog>
+</body>
+</html>
